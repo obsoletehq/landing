@@ -1,0 +1,187 @@
+<!-- Tall invisible vertical scroll runway driving the fixed 100svh horizon stage -->
+<div class="relative w-full" style="height: 1050svh;" aria-hidden="true"></div>
+
+<main
+  class="fixed inset-0 h-[100svh] w-screen overflow-hidden"
+  [style.background-color]="skyColor()"
+  aria-label="obsolete. scroll launch film"
+>
+  <!-- ── Layer 1: All 16 Photorealistic Horizon Plates with Optical Match-Cuts ── -->
+  @for (plate of plates; track plate.id; let i = $index) {
+    @let state = plateStates()[i];
+    <div
+      class="pointer-events-none absolute inset-0 overflow-hidden"
+      [style.background-color]="plate.skyColor"
+      [style.opacity]="state.opacity"
+      [style.visibility]="state.visible ? 'visible' : 'hidden'"
+      [style.z-index]="state.zIndex"
+      [attr.aria-hidden]="!state.visible"
+    >
+      @if (!isImageFailed(plate.src)) {
+        <img
+          [src]="plate.src"
+          [alt]="plate.alt"
+          referrerpolicy="no-referrer"
+          decoding="sync"
+          fetchpriority="high"
+          class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
+          [class.raster-feather-top]="plate.featherTop"
+          [style.transform]="state.transform"
+          [style.filter]="state.filter"
+          (error)="markImageFailed(plate.src)"
+        />
+      }
+    </div>
+  }
+
+  <!-- Subtle living atmospheric bloom hugging the opening ISS twilight horizon -->
+  <div
+    class="pointer-events-none fixed left-1/2 z-20 -translate-x-1/2 rounded-full"
+    [style.opacity]="openingBloomOpacity() * 0.72"
+    [style.visibility]="openingBloomOpacity() > 0.01 ? 'visible' : 'hidden'"
+    style="
+      top: calc(60% - 70px);
+      width: min(92vw, 1320px);
+      height: 155px;
+      background:
+        radial-gradient(ellipse 52% 48% at 50% 58%, rgba(56, 152, 248, 0.28) 0%, rgba(255, 162, 66, 0.16) 38%, transparent 72%);
+    "
+    aria-hidden="true"
+  ></div>
+
+  <!-- ── Layer 2: Phase 3 — IMAX Orbital Earth Twilight End Card ─────────── -->
+  <div
+    class="pointer-events-none absolute inset-0 z-20 overflow-hidden bg-[#06090e]"
+    [style.opacity]="endCardEarthOpacity()"
+    [style.visibility]="isEndCard() ? 'visible' : 'hidden'"
+    [attr.aria-hidden]="!isEndCard()"
+  >
+    @if (!isImageFailed('/plates/earth-twilight.jpg')) {
+      <img
+        src="/plates/earth-twilight.jpg"
+        alt="Orbital Earth twilight horizon with golden city lights and glowing atmosphere"
+        referrerpolicy="no-referrer"
+        decoding="sync"
+        class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
+        [style.transform]="'translateY(' + (-endCardWarmth() * 1.8).toFixed(2) + '%) scale(' + (1.03 + endCardWarmth() * 0.065).toFixed(3) + ')'"
+        [style.filter]="'brightness(' + (0.76 + endCardWarmth() * 0.44).toFixed(3) + ') saturate(' + (0.95 + endCardWarmth() * 0.36).toFixed(3) + ')'"
+        (error)="markImageFailed('/plates/earth-twilight.jpg')"
+      />
+    }
+
+    <!-- Volumetric cerulean + molten amber sunrise flare warming along the arc -->
+    <div
+      class="pointer-events-none absolute left-1/2 -translate-x-1/2 rounded-full"
+      [style.opacity]="endCardWarmth() * 0.96"
+      style="
+        top: calc(60% - 88px);
+        width: min(96vw, 1460px);
+        height: 196px;
+        background:
+          radial-gradient(ellipse 58% 52% at 50% 60%, rgba(72, 168, 255, 0.4) 0%, rgba(255, 148, 62, 0.3) 34%, transparent 74%);
+      "
+    ></div>
+
+    <!-- Subtle upper-sky vignette scrim for razor-sharp serif legibility over stars -->
+    <div
+      class="pointer-events-none absolute inset-x-0 top-0"
+      style="height: 55%; background: linear-gradient(180deg, rgba(4, 6, 10, 0.82) 0%, rgba(4, 6, 10, 0.24) 76%, transparent 100%);"
+    ></div>
+  </div>
+
+  <!-- ── Layer 3: Opening Quiet Scroll Cue (scroll = 0) ─────────────────── -->
+  <div
+    class="pointer-events-none fixed left-1/2 z-30 -translate-x-1/2 -translate-y-full text-center"
+    style="top: calc(var(--horizon-apex) - 22px);"
+    [style.opacity]="scrollCueOpacity()"
+    [style.visibility]="scrollCueOpacity() > 0.01 ? 'visible' : 'hidden'"
+  >
+    <span class="font-micro text-white/65">scroll ↓</span>
+  </div>
+
+  <!-- ── Layer 4: Locked-Position Phase 2 Montage Slogan ─────────────────── -->
+  @if (sloganText()) {
+    @let st = sloganOpticalStyle();
+    <div
+      class="pointer-events-none fixed left-1/2 z-30 w-full max-w-3xl px-6 text-center will-change-transform"
+      style="top: calc(var(--horizon-apex) - 20px);"
+      [style.opacity]="st.opacity"
+      [style.filter]="st.filter"
+      [style.transform]="st.transform"
+    >
+      <p
+        class="font-editorial m-0 leading-[1.08]"
+        style="font-size: clamp(2rem, 4.4vw, 3.55rem);"
+        [style.color]="sloganInk()"
+      >
+        {{ sloganText() }}
+      </p>
+    </div>
+  }
+
+  <!-- ── Layer 5: Phase 3 Subtitle Beat (optical blur-to-sharp reveal) ───── -->
+  @let sub = subtitleState();
+  <div
+    class="pointer-events-none fixed left-1/2 z-30 w-full max-w-2xl px-6 text-center will-change-transform"
+    style="top: calc(var(--horizon-apex) - 22px);"
+    [style.opacity]="sub.opacity"
+    [style.visibility]="sub.opacity > 0.005 ? 'visible' : 'hidden'"
+    [style.filter]="sub.blur > 0.1 ? 'blur(' + sub.blur.toFixed(1) + 'px)' : 'none'"
+    [style.transform]="'translate(-50%, calc(-100% + ' + sub.yShift.toFixed(1) + 'px))'"
+  >
+    <p
+      class="font-editorial m-0 text-white"
+      style="font-size: clamp(1.25rem, 2.35vw, 1.85rem); line-height: 1.24; letter-spacing: -0.015em;"
+    >
+      Every tool fades. Only the thinking stays.
+    </p>
+  </div>
+
+  <!-- ── Layer 6: Phase 3 Brand Lockup ([ø.] obsolete.) ─────────────────── -->
+  @let lk = lockupState();
+  <div
+    class="fixed left-1/2 z-30 flex flex-col items-center px-6 will-change-transform"
+    style="top: calc(var(--horizon-apex) - 22px);"
+    [style.opacity]="lk.opacity"
+    [style.visibility]="lk.opacity > 0.005 ? 'visible' : 'hidden'"
+    [style.filter]="lk.blur > 0.1 ? 'blur(' + lk.blur.toFixed(1) + 'px)' : 'none'"
+    [style.transform]="lk.transform"
+  >
+    <h1 class="font-editorial m-0 flex items-center justify-center gap-3 text-white whitespace-nowrap" style="font-size: clamp(2.15rem, 4.4vw, 3.35rem); line-height: 1;">
+      @if (!isImageFailed(logoMarkUrl)) {
+        <img
+          [src]="logoMarkUrl"
+          alt="obsoletehq mark"
+          width="42"
+          height="34"
+          class="inline-block shrink-0 object-contain"
+          style="height: 0.78em; width: auto; transform: translateY(0.02em);"
+          (error)="markImageFailed(logoMarkUrl)"
+        />
+      }
+      <span>obsolete.</span>
+    </h1>
+  </div>
+
+  <!-- Single clean clickable github text link revealed smoothly beneath the risen lockup -->
+  @let cta = ctaState();
+  <a
+    [href]="githubUrl"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="font-micro fixed left-1/2 z-30 inline-flex items-center justify-center bg-transparent px-1 py-2 text-white/75 transition-colors duration-200 hover:text-white focus-visible:outline-1 focus-visible:outline-white/70 focus-visible:outline-offset-4 will-change-transform"
+    style="top: calc(var(--horizon-apex) - 11svh);"
+    [style.opacity]="cta.opacity"
+    [style.visibility]="cta.opacity > 0.005 ? 'visible' : 'hidden'"
+    [style.pointer-events]="ctaInteractive() ? 'auto' : 'none'"
+    [style.filter]="cta.blur > 0.1 ? 'blur(' + cta.blur.toFixed(1) + 'px)' : 'none'"
+    [style.transform]="'translate(-50%, ' + cta.offset.toFixed(1) + 'px)'"
+    [attr.tabindex]="ctaInteractive() ? 0 : -1"
+    aria-label="Visit obsoletehq on GitHub"
+  >
+    github ↗
+  </a>
+
+  <!-- ── Layer 7: Unified Subtle Analog Film Grain (opacity: 0.03) ───────── -->
+  <div class="film-grain fixed inset-0 z-40" aria-hidden="true"></div>
+</main>
