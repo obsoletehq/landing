@@ -6,6 +6,7 @@ import {
   OnInit,
   PLATFORM_ID,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -21,7 +22,6 @@ import {
   FILM_PLATES,
   FilmPlate,
   GITHUB_URL,
-  RASTER_PRELOAD_URLS,
   TOTAL_DURATION_MS,
 } from './film-sequence';
 
@@ -74,6 +74,7 @@ export class App implements OnInit, OnDestroy {
   /** Smoothly damped scroll progress (0 → 1) mapped across TOTAL_DURATION_MS. */
   protected readonly scrollProgress = signal(0);
   protected readonly failedImages = signal<readonly string[]>([]);
+  protected readonly loadedThrough = signal(2);
 
   private targetProgress = 0;
   private rafId: number | null = null;
@@ -95,6 +96,21 @@ export class App implements OnInit, OnDestroy {
       }
     }
     return FILM_PLATES[0];
+  });
+
+  protected readonly activeIndex = computed(() => {
+    const ms = this.elapsedMs();
+    if (ms >= ENDCARD_START_MS) {
+      return FILM_PLATES.length - 1;
+    }
+    const index = FILM_PLATES.findIndex((plate) => ms >= plate.startMs && ms < plate.endMs);
+    return index === -1 ? 0 : index;
+  });
+
+  /** Mount plates two cuts ahead of the playhead so the film loads as it plays. */
+  private readonly preloadAhead = effect(() => {
+    const target = Math.min(FILM_PLATES.length - 1, this.activeIndex() + 2);
+    this.loadedThrough.update((current) => Math.max(current, target));
   });
 
   protected readonly isEndCard = computed(() => this.elapsedMs() >= ENDCARD_START_MS - CROSSFADE_MS);
@@ -277,7 +293,6 @@ export class App implements OnInit, OnDestroy {
 
     this.measureMaxScroll();
     this.syncTargetFromWindow(true);
-    this.preloadAssets();
   }
 
   ngOnDestroy(): void {
@@ -391,14 +406,6 @@ export class App implements OnInit, OnDestroy {
     if (this.isBrowser && this.rafId !== null) {
       window.cancelAnimationFrame(this.rafId);
       this.rafId = null;
-    }
-  }
-
-  private preloadAssets(): void {
-    for (const url of RASTER_PRELOAD_URLS) {
-      const img = new Image();
-      img.onerror = () => this.markImageFailed(url);
-      img.src = url;
     }
   }
 }

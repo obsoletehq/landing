@@ -1,0 +1,17 @@
+{
+  "specVersion": "0.91",
+  "host": "obsolete.cv",
+  "entries": [
+    {
+      "identifier": "urn:air:obsolete.cv:site/landing",
+      "displayName": "obsolete. landing page",
+      "type": "text/html",
+      "url": "https://obsolete.cv/",
+      "representativeQueries": [
+        "what is obsolete.",
+        "obsolete launch film",
+        "obsoletehq github"
+      ]
+    }
+  ]
+}

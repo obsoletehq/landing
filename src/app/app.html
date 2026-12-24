@@ -6,7 +6,7 @@
   [style.background-color]="skyColor()"
   aria-label="obsolete. scroll launch film"
 >
-  <!-- ── Layer 1: All 16 Photorealistic Horizon Plates with Optical Match-Cuts ── -->
+  <!-- Layer 1: horizon plates, mounted two cuts ahead of the playhead -->
   @for (plate of plates; track plate.id; let i = $index) {
     @let state = plateStates()[i];
     <div
@@ -17,13 +17,15 @@
       [style.z-index]="state.zIndex"
       [attr.aria-hidden]="!state.visible"
     >
-      @if (!isImageFailed(plate.src)) {
+      @if (i <= loadedThrough() && !isImageFailed(plate.src)) {
         <img
           [src]="plate.src"
           [alt]="plate.alt"
+          width="1376"
+          height="768"
           referrerpolicy="no-referrer"
-          decoding="sync"
-          fetchpriority="high"
+          decoding="async"
+          [attr.fetchpriority]="i === 0 ? 'high' : 'auto'"
           class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
           [class.raster-feather-top]="plate.featherTop"
           [style.transform]="state.transform"
@@ -49,23 +51,25 @@
     aria-hidden="true"
   ></div>
 
-  <!-- ── Layer 2: Phase 3 — IMAX Orbital Earth Twilight End Card ─────────── -->
+  <!-- Layer 2: orbital Earth twilight end card -->
   <div
     class="pointer-events-none absolute inset-0 z-20 overflow-hidden bg-[#06090e]"
     [style.opacity]="endCardEarthOpacity()"
     [style.visibility]="isEndCard() ? 'visible' : 'hidden'"
     [attr.aria-hidden]="!isEndCard()"
   >
-    @if (!isImageFailed('/plates/earth-twilight.jpg')) {
+    @if (isEndCard() && !isImageFailed('/plates/earth-twilight.webp')) {
       <img
-        src="/plates/earth-twilight.jpg"
+        src="/plates/earth-twilight.webp"
         alt="Orbital Earth twilight horizon with golden city lights and glowing atmosphere"
+        width="1376"
+        height="768"
         referrerpolicy="no-referrer"
-        decoding="sync"
+        decoding="async"
         class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
         [style.transform]="'translateY(' + (-endCardWarmth() * 1.8).toFixed(2) + '%) scale(' + (1.03 + endCardWarmth() * 0.065).toFixed(3) + ')'"
         [style.filter]="'brightness(' + (0.76 + endCardWarmth() * 0.44).toFixed(3) + ') saturate(' + (0.95 + endCardWarmth() * 0.36).toFixed(3) + ')'"
-        (error)="markImageFailed('/plates/earth-twilight.jpg')"
+        (error)="markImageFailed('/plates/earth-twilight.webp')"
       />
     }
 

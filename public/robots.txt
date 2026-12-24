@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Agentmap: https://obsolete.cv/.well-known/ard.json
+Sitemap: https://obsolete.cv/sitemap.xml

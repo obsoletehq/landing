@@ -2,7 +2,7 @@
 
 Landing page for [obsolete.](https://github.com/obsoletehq): a scroll-driven 20 second launch film. Sixteen horizon plates hard-cut under one locked arc, the slogan lands, and the page settles on the wordmark with a single link to GitHub.
 
-Built with Angular 21, Tailwind CSS 4 and SSR prerendering.
+Built with Angular 21, Tailwind CSS 4 and SSR prerendering. Deployed on Vercel at [obsolete.cv](https://obsolete.cv).
 
 ## Run locally
 
@@ -32,7 +32,9 @@ npm test -- --watch=false
 ## Layout
 
 - `src/app/film-sequence.ts`: plate order, timings, sky colors and slogan copy
-- `src/app/app.ts`: scroll damping and plate transitions
+- `src/app/app.ts`: scroll damping, plate transitions and progressive plate loading
 - `src/app/app.html`: film stage, slogan, end card
-- `public/plates`: horizon plates
-- `public/images`: wordmark assets
+- `public/plates`: horizon plates, WebP, mounted two cuts ahead of the playhead
+- `public/fonts`: self-hosted Newsreader and Geist Mono latin subsets
+- `public/robots.txt`, `public/llms.txt`, `public/.well-known/ard.json`: crawler and agent discovery files
+- `vercel.json`: security headers and long-lived asset caching
