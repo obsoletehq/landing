@@ -29,6 +29,12 @@ describe('App', () => {
     expect(plateImages(fixture).length).toBe(3);
   });
 
+  it('shows a blurred placeholder for every plate before its image loads', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('img[src^="data:image/webp"]').length).toBe(16);
+  });
+
   it('mounts the following plates as the playhead advances', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();

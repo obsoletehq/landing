@@ -17,21 +17,35 @@
       [style.z-index]="state.zIndex"
       [attr.aria-hidden]="!state.visible"
     >
-      @if (i <= loadedThrough() && !isImageFailed(plate.src)) {
+      @if (plate.blurDataUrl) {
         <img
-          [src]="plate.src"
-          [alt]="plate.alt"
-          width="1376"
-          height="768"
-          referrerpolicy="no-referrer"
-          decoding="async"
-          [attr.fetchpriority]="i === 0 ? 'high' : 'auto'"
-          class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
-          [class.raster-feather-top]="plate.featherTop"
-          [style.transform]="state.transform"
-          [style.filter]="state.filter"
-          (error)="markImageFailed(plate.src)"
+          [src]="plate.blurDataUrl"
+          alt=""
+          aria-hidden="true"
+          width="24"
+          height="13"
+          class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-center"
+          style="filter: blur(24px);"
         />
+      }
+      @if (i <= loadedThrough() && !isImageFailed(plate.src)) {
+        <picture class="contents">
+          <source [srcset]="avifSrc(plate.src)" type="image/avif" />
+          <img
+            [src]="plate.src"
+            [alt]="plate.alt"
+            width="1376"
+            height="768"
+            referrerpolicy="no-referrer"
+            decoding="async"
+            [attr.fetchpriority]="i <= activeIndex() + 1 ? 'high' : 'auto'"
+            class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
+            [class.raster-feather-top]="plate.featherTop"
+            [style.transform]="state.transform"
+            [style.filter]="state.filter"
+            (error)="markImageFailed(plate.src)"
+          />
+        </picture>
       }
     </div>
   }
@@ -59,18 +73,21 @@
     [attr.aria-hidden]="!isEndCard()"
   >
     @if (isEndCard() && !isImageFailed('/plates/earth-twilight.webp')) {
-      <img
-        src="/plates/earth-twilight.webp"
-        alt="Orbital Earth twilight horizon with golden city lights and glowing atmosphere"
-        width="1376"
-        height="768"
-        referrerpolicy="no-referrer"
-        decoding="async"
-        class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
-        [style.transform]="'translateY(' + (-endCardWarmth() * 1.8).toFixed(2) + '%) scale(' + (1.03 + endCardWarmth() * 0.065).toFixed(3) + ')'"
-        [style.filter]="'brightness(' + (0.76 + endCardWarmth() * 0.44).toFixed(3) + ') saturate(' + (0.95 + endCardWarmth() * 0.36).toFixed(3) + ')'"
-        (error)="markImageFailed('/plates/earth-twilight.webp')"
-      />
+      <picture class="contents">
+        <source srcset="/plates/earth-twilight.avif" type="image/avif" />
+        <img
+          src="/plates/earth-twilight.webp"
+          alt="Orbital Earth twilight horizon with golden city lights and glowing atmosphere"
+          width="1376"
+          height="768"
+          referrerpolicy="no-referrer"
+          decoding="async"
+          class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
+          [style.transform]="'translateY(' + (-endCardWarmth() * 1.8).toFixed(2) + '%) scale(' + (1.03 + endCardWarmth() * 0.065).toFixed(3) + ')'"
+          [style.filter]="'brightness(' + (0.76 + endCardWarmth() * 0.44).toFixed(3) + ') saturate(' + (0.95 + endCardWarmth() * 0.36).toFixed(3) + ')'"
+          (error)="markImageFailed('/plates/earth-twilight.webp')"
+        />
+      </picture>
     }
 
     <!-- Volumetric cerulean + molten amber sunrise flare warming along the arc -->

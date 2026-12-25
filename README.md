@@ -34,7 +34,7 @@ npm test -- --watch=false
 - `src/app/film-sequence.ts`: plate order, timings, sky colors and slogan copy
 - `src/app/app.ts`: scroll damping, plate transitions and progressive plate loading
 - `src/app/app.html`: film stage, slogan, end card
-- `public/plates`: horizon plates, WebP, mounted two cuts ahead of the playhead
+- `public/plates`: horizon plates, AVIF with WebP fallback, inline blurred placeholder per plate, mounted two cuts ahead of the playhead and warmed in the background
 - `public/fonts`: self-hosted Newsreader and Geist Mono latin subsets
 - `public/robots.txt`, `public/llms.txt`, `public/.well-known/ard.json`: crawler and agent discovery files
 - `vercel.json`: security headers and long-lived asset caching

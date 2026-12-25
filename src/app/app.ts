@@ -81,6 +81,8 @@ export class App implements OnInit, OnDestroy {
   private lastTickMs = 0;
   private maxScrollPx = 1;
   private destroyed = false;
+  private warmIndex = 0;
+  private warmTimerId: number | null = null;
 
   protected readonly elapsedMs = computed(() => this.scrollProgress() * TOTAL_DURATION_MS);
 
@@ -293,11 +295,16 @@ export class App implements OnInit, OnDestroy {
 
     this.measureMaxScroll();
     this.syncTargetFromWindow(true);
+    this.scheduleWarmUp();
   }
 
   ngOnDestroy(): void {
     this.destroyed = true;
     this.stopDampingLoop();
+    if (this.warmTimerId !== null) {
+      window.clearTimeout(this.warmTimerId);
+      this.warmTimerId = null;
+    }
   }
 
   protected markImageFailed(src: string): void {
@@ -306,6 +313,10 @@ export class App implements OnInit, OnDestroy {
 
   protected isImageFailed(src: string | undefined): boolean {
     return src ? this.failedImages().includes(src) : false;
+  }
+
+  protected avifSrc(src: string): string {
+    return src.replace(/\.webp$/, '.avif');
   }
 
   protected onWindowScroll(): void {
@@ -318,6 +329,7 @@ export class App implements OnInit, OnDestroy {
     if (!this.isBrowser) return;
     this.measureMaxScroll();
     this.syncTargetFromWindow(true);
+    this.scheduleWarmUp();
   }
 
   protected onWindowKeydown(event: KeyboardEvent): void {
@@ -407,5 +419,33 @@ export class App implements OnInit, OnDestroy {
       window.cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+  }
+
+  /** Pulls the rest of the film into the cache one plate at a time after first paint. */
+  private scheduleWarmUp(): void {
+    if (this.destroyed || this.warmTimerId !== null) return;
+    this.warmTimerId = window.setTimeout(() => {
+      this.warmTimerId = null;
+      this.warmNextPlate();
+    }, 250);
+  }
+
+  private warmNextPlate(): void {
+    if (this.destroyed) return;
+    const plate = FILM_PLATES[this.warmIndex++];
+    if (!plate) return;
+    if (this.warmIndex <= this.loadedThrough() + 1) {
+      this.scheduleWarmUp();
+      return;
+    }
+    const img = new Image();
+    img.decoding = 'async';
+    img.fetchPriority = 'low';
+    img.onload = () => this.scheduleWarmUp();
+    img.onerror = () => {
+      img.onerror = () => this.scheduleWarmUp();
+      img.src = plate.src;
+    };
+    img.src = this.avifSrc(plate.src);
   }
 }
