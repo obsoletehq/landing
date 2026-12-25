@@ -1,6 +1,10 @@
 {
   "specVersion": "0.91",
-  "host": "obsolete.cv",
+  "host": {
+    "displayName": "obsolete.",
+    "identifier": "urn:air:obsolete.cv",
+    "documentationUrl": "https://github.com/obsoletehq"
+  },
   "entries": [
     {
       "identifier": "urn:air:obsolete.cv:site/landing",
