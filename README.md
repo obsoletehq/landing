@@ -4,6 +4,8 @@ Landing page for [obsolete.](https://github.com/obsoletehq): a scroll-driven 20 
 
 Built with Angular 21, Tailwind CSS 4 and SSR prerendering. Deployed on Vercel at [obsolete.cv](https://obsolete.cv).
 
+<img width="1344" height="336" alt="obsolete-banner2" src="https://github.com/user-attachments/assets/5fe6a752-4c88-496a-b5af-d18394f37d62" />
+
 ## Run locally
 
 ```bash
