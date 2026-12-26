@@ -4,6 +4,11 @@
 
 Landing film for obsolete., an open organization on GitHub.
 
+## Projects
+
+- [Resonance](https://github.com/obsoletehq/resonance): a YouTube Music and SoundCloud player written from scratch in Rust (GPUI). Site: https://music.obsolete.cv/
+- [ocode](https://github.com/obsoletehq/ocode): an agent harness written from scratch in Rust.
+
 ## Links
 
 - [obsolete.](https://obsolete.cv/)
